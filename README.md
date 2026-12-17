@@ -33,3 +33,12 @@ npm start
 Open `http://localhost:3000`. Sign in with the configured owner account, open **Setup**, and add a Discord webhook URL copied from the target channel's integrations. Up to five webhooks can be configured. Sending requires a deliberate confirmation, and broadcasts are limited to one every 60 seconds.
 
 Webhook URLs are stored in the local `.devdel-webhooks.json` file with owner-only file permissions, are never returned to the browser, and survive server restarts. Keep the server directory private and do not share or commit this file. Discord OAuth sessions are held in memory and expire when the server restarts. Configure the dashboard for a single trusted owner; this small server does not include a database or multi-user administration.
+
+## Deploy to Render
+
+1. Push this repository to GitHub and create a new **Blueprint** in Render from the repository. Render will read [render.yaml](./render.yaml).
+2. Provide `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, and `DISCORD_OWNER_ID` when Render prompts for them. These values are secret environment variables and are not stored in the repository.
+3. After the service is created, copy its public URL from Render. In the Discord Developer Portal, add `<your-render-url>/auth/callback` as an OAuth2 redirect URI.
+4. Open the Render service URL and sign in as the configured owner.
+
+The Blueprint uses a paid Starter web service and a 1 GB persistent disk so webhook settings survive deploys and restarts. The app uses Render's generated public URL automatically; no `PUBLIC_ORIGIN` value is needed there. Local deployments can continue to use `.env`.

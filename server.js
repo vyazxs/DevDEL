@@ -39,7 +39,9 @@ const PORT = Number(process.env.PORT || 3000);
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const OWNER_ID = process.env.DISCORD_OWNER_ID;
-const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN || `http://localhost:${PORT}`;
+const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN ||
+  process.env.RENDER_EXTERNAL_URL ||
+  (process.env.RENDER_EXTERNAL_HOSTNAME ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}` : `http://localhost:${PORT}`);
 const CALLBACK_URL = `${PUBLIC_ORIGIN.replace(/\/$/, "")}/auth/callback`;
 const COOKIE_SECURE = PUBLIC_ORIGIN.startsWith("https://");
 const PUBLIC_DIR = path.join(__dirname, "public");

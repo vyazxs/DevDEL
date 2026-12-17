@@ -121,7 +121,11 @@ function renderActivity() {
     list.append(row);
   }
   const successful = state.activity.reduce((total, item) => total + item.sent, 0);
+  const failed = state.activity.reduce((total, item) => total + item.failed, 0);
   document.querySelector("#overview-success-count").textContent = successful.toLocaleString();
+  document.querySelector("#activity-post-count").textContent = state.activity.length.toLocaleString();
+  document.querySelector("#activity-success-count").textContent = successful.toLocaleString();
+  document.querySelector("#activity-failed-count").textContent = failed.toLocaleString();
   const preview = document.querySelector("#overview-activity-preview");
   preview.replaceChildren();
   if (empty) {
@@ -186,6 +190,13 @@ function closeModal() {
 
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => switchTab(item.dataset.tab)));
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.go)));
+document.querySelectorAll("[data-draft-source]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelector("#embed-source").value = button.dataset.draftSource;
+  switchTab("studio");
+  document.querySelector("#embed-title").focus();
+  updatePreview();
+  showToast("Source added to your Studio draft.");
+}));
 document.querySelectorAll("[data-copy-value]").forEach((button) => button.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(button.dataset.copyValue);
@@ -268,12 +279,24 @@ function updatePreview() {
   const content = document.querySelector("#embed-content").value.trim();
   const author = document.querySelector("#embed-author").value.trim();
   const title = document.querySelector("#embed-title").value.trim();
+  const source = document.querySelector("#embed-source").value.trim();
   const description = descriptionInput.value.trim();
   const footer = document.querySelector("#embed-footer").value.trim();
+  const sourceInput = document.querySelector("#embed-source");
   document.querySelector("#preview-message").textContent = content || "Your message will appear here.";
   document.querySelector("#preview-embed-author").textContent = author;
   document.querySelector("#preview-embed-author").classList.toggle("hidden", !author);
-  document.querySelector("#preview-title").textContent = title || "Your embed title";
+  const previewTitle = document.querySelector("#preview-title");
+  previewTitle.textContent = title || "Your embed title";
+  if (source && title && sourceInput.validity.valid && source.toLowerCase().startsWith("https://")) {
+    previewTitle.href = source;
+    previewTitle.target = "_blank";
+    previewTitle.rel = "noopener noreferrer";
+  } else {
+    previewTitle.removeAttribute("href");
+    previewTitle.removeAttribute("target");
+    previewTitle.removeAttribute("rel");
+  }
   document.querySelector("#preview-description").textContent = description || previewDefaults.description;
   document.querySelector("#preview-footer").textContent = footer || previewDefaults.footer;
   const color = document.querySelector("#embed-color").value;
@@ -284,7 +307,7 @@ function updatePreview() {
   document.querySelector("#author-count").textContent = `${document.querySelector("#embed-author").value.length} / 256`;
 }
 
-for (const id of ["embed-content", "embed-author", "embed-title", "embed-description", "embed-footer", "embed-color"]) {
+for (const id of ["embed-content", "embed-author", "embed-title", "embed-source", "embed-description", "embed-footer", "embed-color"]) {
   document.querySelector(`#${id}`).addEventListener("input", updatePreview);
 }
 document.querySelector("#embed-image").addEventListener("input", (event) => {
@@ -313,9 +336,14 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
   const content = document.querySelector("#embed-content").value.trim();
   const author = document.querySelector("#embed-author").value.trim();
   const title = document.querySelector("#embed-title").value.trim();
+  const source = document.querySelector("#embed-source").value.trim();
   const description = descriptionInput.value.trim();
   const image = document.querySelector("#embed-image").value.trim();
   const footer = document.querySelector("#embed-footer").value.trim();
+  if (source && !title) {
+    showToast("Add a title to make the source link clickable.", "error");
+    return;
+  }
   if (!content && !author && !title && !description && !image && !footer) {
     showToast("Add a message or at least one embed detail first.", "error");
     return;
@@ -336,6 +364,7 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
         content,
         author,
         title,
+        source,
         description,
         image,
         footer,

@@ -71,6 +71,7 @@
             <div class="overview-brand"><span class="overview-logo"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt=""></span><div><span class="studio-kicker"><i></i> DEVDEL · ROBLOX NEWS BOT</span><h2>From Roblox updates<br>to community moments.</h2><p>Your owner-only workspace for curating, composing, and delivering Roblox news.</p></div></div>
             <div class="overview-actions"><button class="primary-button" data-go="studio">Open Studio <span>↗</span></button><a class="overview-source-link" href="https://about.roblox.com/newsroom" target="_blank" rel="noopener noreferrer">Explore Roblox Newsroom <span>↗</span></a></div>
           </article>
+          <div class="overview-trust-strip" aria-label="Workspace assurances"><span><i>◉</i> OWNER-ONLY ACCESS</span><span><i>◇</i> REVIEW EVERY POST</span><span><i>⌁</i> WEBHOOKS STORED SERVER-SIDE</span></div>
           <div class="overview-stats">
             <article class="panel overview-stat"><span class="overview-stat-icon cyan">⌁</span><div><small>WEBHOOK STATUS</small><strong id="overview-webhook-status">Not connected</strong><span>Owner-controlled delivery</span></div><button data-go="setup" aria-label="Open webhook setup">→</button></article>
             <article class="panel overview-stat"><span class="overview-stat-icon pink">↗</span><div><small>SUCCESSFUL DELIVERIES</small><strong id="overview-success-count">0</strong><span>On this browser</span></div><button data-go="activity" aria-label="View activity">→</button></article>
@@ -85,7 +86,7 @@
 
         <section id="tab-news" class="tab-panel hidden">
           <div class="page-heading"><div><div class="eyebrow">STAY CLOSE TO THE SOURCE</div><h1>Roblox Newsroom</h1><p>Explore official updates, then bring the stories your community cares about into Studio.</p></div><div class="heading-sparkle">◈</div></div>
-          <a class="news-feature" href="https://about.roblox.com/newsroom" target="_blank" rel="noopener noreferrer"><span class="news-feature-glow"></span><span class="news-source-pill"><i></i> OFFICIAL ROBLOX SOURCE</span><h2>What’s new across Roblox?</h2><p>Open the official Roblox Newsroom for the latest company announcements, community stories, safety updates, and platform news.</p><span class="news-feature-action">Browse the Roblox Newsroom <b>↗</b></span><span class="news-feature-art">R</span></a>
+          <article class="news-feature"><span class="news-feature-glow"></span><span class="news-source-pill"><i></i> OFFICIAL ROBLOX SOURCE</span><h2>What’s new across Roblox?</h2><p>Open the official Roblox Newsroom for the latest company announcements, community stories, safety updates, and platform news.</p><div class="news-feature-actions"><a class="news-feature-action" href="https://about.roblox.com/newsroom" target="_blank" rel="noopener noreferrer">Browse the Roblox Newsroom <b>↗</b></a><button type="button" class="primary-button" data-draft-source="https://about.roblox.com/newsroom">Draft with this source <span>→</span></button></div><span class="news-feature-art">R</span></article>
           <div class="news-source-heading"><div><span class="eyebrow">TRUSTED BOOKMARKS</span><h2>More official sources</h2></div><span class="news-source-count">3 SOURCES</span></div>
           <div class="news-source-grid">
             <a class="panel news-source-card" href="https://status.roblox.com/" target="_blank" rel="noopener noreferrer"><span class="source-icon cyan">◉</span><small>PLATFORM STATUS</small><strong>Roblox Status</strong><p>Check platform availability and service incidents before sharing outage updates.</p><span class="source-open">Open status page <b>↗</b></span></a>
@@ -93,7 +94,6 @@
             <a class="panel news-source-card" href="https://create.roblox.com/docs" target="_blank" rel="noopener noreferrer"><span class="source-icon cyan">⌘</span><small>CREATOR UPDATES</small><strong>Creator Hub</strong><p>Documentation and resources for creators building on Roblox.</p><span class="source-open">Visit Creator Hub <b>↗</b></span></a>
           </div>
           <div class="news-editorial-note"><span>◇</span><p>DevDEL is a community news desk, not an automatic news scraper. Verify stories with their original source, add your own context in Studio, and review before publishing.</p></div>
-        </section>
         </section>
 
         <section id="tab-studio" class="tab-panel hidden">
@@ -121,6 +121,8 @@
                 <input id="embed-author" name="author" maxlength="256" placeholder="DevDEL Community">
                 <label for="embed-title">TITLE <span class="optional">OPTIONAL</span></label>
                 <input id="embed-title" name="title" maxlength="256" placeholder="A headline worth opening">
+                <label for="embed-source">SOURCE LINK <span class="optional">OPTIONAL · LINKS THE TITLE</span></label>
+                <input id="embed-source" name="source" type="url" placeholder="https://about.roblox.com/newsroom">
                 <div class="field-label-row"><label for="embed-description">DESCRIPTION <span class="optional">OPTIONAL</span></label><span id="description-count" class="character-count">0 / 4096</span></div>
                 <textarea id="embed-description" name="description" maxlength="4096" rows="5" placeholder="Add the details your community needs..."></textarea>
                 <label for="embed-image">IMAGE URL <span class="optional">OPTIONAL</span></label>
@@ -141,7 +143,7 @@
                 <div class="preview-message-content">
                   <div class="preview-author"><strong>DevDEL</strong><span>APP</span><time>just now</time></div>
                   <p id="preview-message" class="preview-message">Your message will appear here.</p>
-                  <div id="preview-embed" class="discord-embed"><div class="embed-copy"><span id="preview-embed-author" class="embed-author hidden"></span><strong id="preview-title">Your embed title</strong><p id="preview-description">Your message will look like this. Add a description to share more with your community.</p><div id="preview-footer" class="embed-footer">DEVDEL · TODAY AT 12:00 PM</div></div><img id="preview-image" class="preview-image hidden" alt="Embed preview image"></div>
+                  <div id="preview-embed" class="discord-embed"><div class="embed-copy"><span id="preview-embed-author" class="embed-author hidden"></span><a id="preview-title" class="embed-title-link">Your embed title</a><p id="preview-description">Your message will look like this. Add a description to share more with your community.</p><div id="preview-footer" class="embed-footer">DEVDEL · TODAY AT 12:00 PM</div></div><img id="preview-image" class="preview-image hidden" alt="Embed preview image"></div>
                 </div>
               </div>
               <div class="preview-caption"><span class="preview-pulse"></span> PREVIEW UPDATES AS YOU TYPE</div>
@@ -159,6 +161,7 @@
               <button id="enable-button" class="primary-button full-button"><span>＋</span> Enable</button>
               <button id="disable-button" class="danger-button full-button hidden">Disable</button>
               <p class="panel-footnote"><span>◇</span> Webhook URLs stay server-side and are never sent to your browser.</p>
+                <div class="setup-steps"><div><span>01</span><p>Create a webhook in the Discord channel you want to connect.</p></div><div><span>02</span><p>Press Enable and paste its URL into the secure prompt.</p></div><div><span>03</span><p>Disable the connection any time to stop future delivery.</p></div></div>
             </article>
           </div>
           <div class="footer-note"><span>✦</span> Connections are stored securely on your server. <span>— DevDEL</span></div>
@@ -168,6 +171,7 @@
           <div class="page-heading"><div><div class="eyebrow">YOUR PUBLISHING TRAIL</div><h1>Delivery activity</h1><p>A private, on-this-browser log of recent Studio delivery results.</p></div><div class="heading-sparkle">↗</div></div>
           <article class="panel activity-panel">
             <div class="section-title"><div><span class="eyebrow">RECENT DISPATCHES</span><h2>Post history</h2></div><button id="clear-history" class="subtle-button" type="button">Clear history <span>×</span></button></div>
+            <div class="activity-metrics" aria-label="Delivery totals"><article><small>POSTS LOGGED</small><strong id="activity-post-count">0</strong></article><article><small>SUCCESSFUL DELIVERIES</small><strong id="activity-success-count">0</strong></article><article><small>FAILED DELIVERIES</small><strong id="activity-failed-count">0</strong></article></div>
             <div id="activity-empty" class="activity-empty"><span class="activity-empty-mark">↗</span><h3>No dispatches yet</h3><p>Your completed delivery results will appear here. Message contents are never saved in this history.</p><button class="primary-button" data-go="studio">Create your first post <span>→</span></button></div>
             <div id="activity-list" class="activity-list" aria-live="polite"></div>
           </article>
@@ -180,10 +184,10 @@
           <div class="info-cards">
             <article class="panel info-card"><div class="panel-icon purple">◈</div><span class="eyebrow">01 / SOURCES</span><h3>Start with the facts</h3><p>Use official Roblox sources and link back to the original story so your community can explore further.</p></article>
             <article class="panel info-card"><div class="panel-icon blue">⌁</div><span class="eyebrow">02 / SETUP</span><h3>Connected, on your terms</h3><p>Enable one Discord webhook to receive Studio announcements, or disable it whenever you want to stop delivery.</p></article>
-            <article class="panel info-card"><div class="panel-icon green">✧</div><span class="eyebrow">03 / STUDIO</span><h3>Every detail, considered</h3><p>Build a message and rich embed with author, title, description, image, footer, and accent color. Preview it live before publishing.</p></article>
+            <article class="panel info-card"><div class="panel-icon green">✧</div><span class="eyebrow">03 / STUDIO</span><h3>Every detail, considered</h3><p>Build a message and rich embed with a source link, author, title, description, image, footer, and accent color. Preview it live before publishing.</p></article>
             <article class="panel info-card"><div class="panel-icon orange">◇</div><span class="eyebrow">04 / OWNER ACCESS</span><h3>Private by design</h3><p>Discord sign-in is restricted to the configured owner ID. Webhook URLs stay server-side and are never sent to your browser.</p></article>
           </div>
-          <div class="info-bottom"><div><span class="status-dot"></span> DevDEL dashboard <span class="version-label">VERSION 1.0</span></div><span>Built for communities, by vyazxs.</span></div>
+          <div class="info-bottom"><div><span class="status-dot"></span> DevDEL dashboard <span class="version-label">ROBLOX NEWS · OWNER CONTROLLED</span></div><a class="invite-button" href="https://discord.gg/SwTvN2xxJp" target="_blank" rel="noopener noreferrer">Join the DevDEL Discord <span>↗</span></a></div>
         </section>
       </section>
     </main>

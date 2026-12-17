@@ -30,7 +30,7 @@ The server reads `.env` automatically; environment variables already set by your
 npm start
 ```
 
-Open `http://localhost:3000`. Only the configured owner can sign in and access the dashboard. Use **Roblox News** to open official sources, then compose and review posts in **Studio**. In **Setup**, press **Enable** and add one Discord webhook URL from the target channel's integrations; press **Disable** to stop delivery. Sending requires a deliberate confirmation and is limited to one broadcast every 60 seconds.
+Open `http://localhost:3000`. Only the configured owner can sign in and access the dashboard. Use **Roblox News** to open official sources, then compose and review posts in **Studio**. Studio supports an optional HTTPS source link, which makes the embed title link to the original story; add a title when using a source link. In **Setup**, press **Enable** and add one Discord webhook URL from the target channel's integrations; press **Disable** to stop delivery. Sending requires a deliberate confirmation and is limited to one broadcast every 60 seconds.
 
 The News tab links to official Roblox sources; it does not automatically scrape or repost articles. The Activity tab stores delivery counts and timestamps in that browser only, never the message text.
 

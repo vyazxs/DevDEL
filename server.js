@@ -180,7 +180,7 @@ function cleanText(value, maxLength) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-function validImageUrl(value) {
+function validHttpsUrl(value) {
   if (!value) return true;
   try {
     const url = new URL(value);
@@ -195,6 +195,7 @@ async function handleSend(req, res, session) {
   const content = cleanText(data.content, 2000);
   const author = cleanText(data.author, 256);
   const title = cleanText(data.title, 256);
+  const source = cleanText(data.source, 2048);
   const description = cleanText(data.description, 4096);
   const image = cleanText(data.image, 2048);
   const footer = cleanText(data.footer, 2048);
@@ -207,6 +208,10 @@ async function handleSend(req, res, session) {
     sendJson(res, 400, { error: "Enable at least one webhook in Setup before sending." });
     return;
   }
+  if (source && !title) {
+    sendJson(res, 400, { error: "Add a title to make the source link clickable." });
+    return;
+  }
   if (!content && !author && !title && !description && !image && !footer) {
     sendJson(res, 400, { error: "Add a message or at least one embed detail before sending." });
     return;
@@ -215,8 +220,8 @@ async function handleSend(req, res, session) {
     sendJson(res, 400, { error: "The combined embed text must be 6,000 characters or fewer." });
     return;
   }
-  if (!validImageUrl(image)) {
-    sendJson(res, 400, { error: "Image URLs must use HTTPS." });
+  if (!validHttpsUrl(image) || !validHttpsUrl(source)) {
+    sendJson(res, 400, { error: "Image and source URLs must use HTTPS." });
     return;
   }
   if (Date.now() - lastBroadcastAt < BROADCAST_COOLDOWN_MS) {
@@ -232,6 +237,7 @@ async function handleSend(req, res, session) {
     const embed = { color, timestamp: new Date().toISOString() };
     if (author) embed.author = { name: author };
     if (title) embed.title = title;
+    if (source) embed.url = source;
     if (description) embed.description = description;
     if (image) embed.image = { url: image };
     if (footer) embed.footer = { text: footer };

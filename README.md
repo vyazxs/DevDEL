@@ -1,6 +1,6 @@
-# DevDEL Discord dashboard
+# DevDEL Roblox news Discord bot
 
-A private, owner-only dashboard for connecting Discord channel webhooks and sending reviewed announcement embeds.
+A private, owner-only dashboard for curating Roblox news and publishing reviewed announcements to Discord.
 
 ## Requirements
 
@@ -30,7 +30,9 @@ The server reads `.env` automatically; environment variables already set by your
 npm start
 ```
 
-Open `http://localhost:3000`. Only the configured owner can sign in and access the Studio. In **Setup**, press **Enable** and add one Discord webhook URL from the target channel's integrations; press **Disable** to stop delivery. The Studio shows the DevDEL server and channel IDs as a reference; the connected webhook URL determines the actual destination. Sending requires a deliberate confirmation and is limited to one broadcast every 60 seconds.
+Open `http://localhost:3000`. Only the configured owner can sign in and access the dashboard. Use **Roblox News** to open official sources, then compose and review posts in **Studio**. In **Setup**, press **Enable** and add one Discord webhook URL from the target channel's integrations; press **Disable** to stop delivery. Sending requires a deliberate confirmation and is limited to one broadcast every 60 seconds.
+
+The News tab links to official Roblox sources; it does not automatically scrape or repost articles. The Activity tab stores delivery counts and timestamps in that browser only, never the message text.
 
 Webhook URLs are stored in the local `.devdel-webhooks.json` file with owner-only file permissions, are never returned to the browser, and survive server restarts. Keep the server directory private and do not share or commit this file. Discord OAuth sessions are held in memory and expire when the server restarts. Configure the dashboard for a single trusted owner; this small server does not include a database or multi-user administration.
 

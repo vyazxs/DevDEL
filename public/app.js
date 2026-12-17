@@ -2,7 +2,8 @@ const loginScreen = document.querySelector("#login-screen");
 const loadingScreen = document.querySelector("#loading-screen");
 const dashboard = document.querySelector("#dashboard");
 const loginMessage = document.querySelector("#login-message");
-const state = { csrfToken: "", user: null, webhooks: [], currentTab: "news", toastTimer: null };
+const state = { csrfToken: "", user: null, webhooks: [], activity: [], currentTab: "overview", toastTimer: null };
+const MAX_ACTIVITY_ITEMS = 30;
 const messages = {
   failed: "Discord sign-in didn’t complete. Please try again.",
   denied: "This dashboard is private to the configured DevDEL owner.",
@@ -53,6 +54,94 @@ function renderWebhooks() {
   document.querySelector("#enable-button").classList.toggle("hidden", enabled);
   document.querySelector("#disable-button").classList.toggle("hidden", !enabled);
   document.querySelector("#disable-button").textContent = state.webhooks.length > 1 ? "Disable all" : "Disable";
+  document.querySelector("#overview-webhook-status").textContent = enabled ? "Connected" : "Needs setup";
+}
+
+function activityStorageKey() {
+  return `devdel:activity:${state.user.id}`;
+}
+
+function loadActivity() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(activityStorageKey()) || "[]");
+    if (!Array.isArray(saved)) throw new Error("Saved activity has an invalid format.");
+    state.activity = saved.filter((item) =>
+      item && Number.isFinite(item.at) &&
+      Number.isFinite(new Date(item.at).getTime()) &&
+      Number.isInteger(item.total) && item.total >= 0 &&
+      Number.isInteger(item.sent) && item.sent >= 0 &&
+      Number.isInteger(item.failed) && item.failed >= 0 &&
+      item.sent + item.failed === item.total
+    ).slice(0, MAX_ACTIVITY_ITEMS);
+  } catch (error) {
+    state.activity = [];
+    showToast(`Could not read saved activity: ${error.message}`, "error");
+  }
+}
+
+function saveActivity() {
+  try {
+    localStorage.setItem(activityStorageKey(), JSON.stringify(state.activity.slice(0, MAX_ACTIVITY_ITEMS)));
+    return true;
+  } catch {
+    showToast("Could not save activity in this browser.", "error");
+    return false;
+  }
+}
+
+function activitySummary(item) {
+  const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(item.at);
+  if (item.failed === 0) return `Delivered to ${item.sent} webhook${item.sent === 1 ? "" : "s"} · ${date}`;
+  if (item.sent === 0) return `Delivery failed for ${item.total} webhook${item.total === 1 ? "" : "s"} · ${date}`;
+  return `${item.sent} delivered, ${item.failed} failed · ${date}`;
+}
+
+function renderActivity() {
+  const list = document.querySelector("#activity-list");
+  list.replaceChildren();
+  const empty = state.activity.length === 0;
+  document.querySelector("#activity-empty").classList.toggle("hidden", !empty);
+  for (const item of state.activity) {
+    const row = document.createElement("article");
+    row.className = `activity-row ${item.failed ? "partial" : "complete"}`;
+    const icon = document.createElement("span");
+    icon.className = "activity-row-icon";
+    icon.textContent = item.failed ? "!" : "✓";
+    const copy = document.createElement("div");
+    copy.className = "activity-row-copy";
+    const title = document.createElement("strong");
+    title.textContent = item.failed ? (item.sent ? "Partially delivered" : "Delivery failed") : "Announcement delivered";
+    const details = document.createElement("small");
+    details.textContent = activitySummary(item);
+    copy.append(title, details);
+    const count = document.createElement("span");
+    count.className = "activity-row-count";
+    count.textContent = `${item.sent}/${item.total}`;
+    row.append(icon, copy, count);
+    list.append(row);
+  }
+  const successful = state.activity.reduce((total, item) => total + item.sent, 0);
+  document.querySelector("#overview-success-count").textContent = successful.toLocaleString();
+  const preview = document.querySelector("#overview-activity-preview");
+  preview.replaceChildren();
+  if (empty) {
+    const message = document.createElement("p");
+    message.textContent = "Your delivery history will appear here after your first post.";
+    preview.append(message);
+    return;
+  }
+  const latest = state.activity[0];
+  const mark = document.createElement("span");
+  mark.className = `activity-empty-mark ${latest.failed ? "partial" : ""}`;
+  mark.textContent = latest.failed ? "!" : "✓";
+  const description = document.createElement("div");
+  description.className = "overview-activity-copy";
+  const title = document.createElement("strong");
+  title.textContent = latest.failed ? "Delivery needs attention" : "Last announcement delivered";
+  const details = document.createElement("small");
+  details.textContent = activitySummary(latest);
+  description.append(title, details);
+  preview.append(mark, description);
 }
 
 async function refreshSession() {
@@ -60,7 +149,9 @@ async function refreshSession() {
   state.csrfToken = data.csrfToken;
   state.webhooks = data.webhooks;
   updateUser(data.user);
+  loadActivity();
   renderWebhooks();
+  renderActivity();
   if (new URLSearchParams(window.location.search).has("loading")) {
     loginScreen.classList.add("hidden");
     loadingScreen.classList.remove("hidden");
@@ -78,7 +169,8 @@ function switchTab(name) {
   state.currentTab = name;
   document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.tab === name));
   document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.toggle("hidden", panel.id !== `tab-${name}`));
-  document.querySelector("#crumb-tab").textContent = name.toUpperCase();
+  const labels = { overview: "OVERVIEW", news: "ROBLOX NEWS", studio: "STUDIO", setup: "SETUP", activity: "ACTIVITY", info: "ABOUT" };
+  document.querySelector("#crumb-tab").textContent = labels[name] || name.toUpperCase();
 }
 
 function openModal() {
@@ -126,7 +218,7 @@ document.querySelector("#webhook-form").addEventListener("submit", async (event)
   try {
     const data = await api("/api/webhooks", {
       method: "POST",
-        body: JSON.stringify({ url: form.get("url") }),
+      body: JSON.stringify({ url: form.get("url") }),
     });
     state.webhooks = data.webhooks;
     renderWebhooks();
@@ -152,6 +244,18 @@ document.querySelector("#disable-button").addEventListener("click", async () => 
   } catch (error) {
     showToast(error.message, "error");
   }
+});
+
+document.querySelector("#clear-history").addEventListener("click", () => {
+  if (!state.activity.length || !confirm("Clear this browser’s delivery history?")) return;
+  const previous = state.activity;
+  state.activity = [];
+  if (!saveActivity()) {
+    state.activity = previous;
+    return;
+  }
+  renderActivity();
+  showToast("Delivery history cleared.");
 });
 
 const descriptionInput = document.querySelector("#embed-description");
@@ -241,8 +345,20 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
     const successCount = result.results.filter((item) => item.ok).length;
     const failed = result.results.filter((item) => !item.ok).map((item) => item.name);
     const status = `${successCount} of ${result.results.length} webhook${result.results.length === 1 ? "" : "s"} received the embed.${failed.length ? ` Failed: ${failed.join(", ")}.` : ""}`;
+    state.activity.unshift({
+      at: Date.now(),
+      total: result.results.length,
+      sent: successCount,
+      failed: result.results.length - successCount,
+    });
+    state.activity = state.activity.slice(0, MAX_ACTIVITY_ITEMS);
+    const historySaved = saveActivity();
+    renderActivity();
     document.querySelector("#send-status").textContent = status;
-    showToast(failed.length ? status : "Your embed was sent successfully.", failed.length ? "error" : "success");
+    const toastMessage = failed.length
+      ? status
+      : historySaved ? "Your embed was sent successfully." : "Embed sent, but local activity history could not be saved.";
+    showToast(toastMessage, failed.length || !historySaved ? "error" : "success");
   } catch (error) {
     document.querySelector("#send-status").textContent = error.message;
     showToast(error.message, "error");

@@ -3,6 +3,38 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 
+function loadDotEnv(filePath) {
+  let contents;
+  try {
+    contents = fs.readFileSync(filePath, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
+
+  for (const [index, rawLine] of contents.split(/\r?\n/).entries()) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const assignment = line.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+    if (!assignment) throw new Error(`Invalid .env entry on line ${index + 1}.`);
+
+    const [, key] = assignment;
+    let value = assignment[2].trim();
+    const quote = value[0];
+    if (quote === '"' || quote === "'" || quote === "`") {
+      if (value.at(-1) !== quote) throw new Error(`Unclosed quote in .env entry on line ${index + 1}.`);
+      value = value.slice(1, -1);
+      if (quote === '"') value = value.replace(/\\n/g, "\n").replace(/\\r/g, "\r").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+    } else {
+      value = value.replace(/\s+#.*$/, "").trim();
+    }
+
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
+}
+
+loadDotEnv(path.join(__dirname, ".env"));
+
 const PORT = Number(process.env.PORT || 3000);
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;

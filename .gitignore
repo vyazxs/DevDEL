@@ -1,1 +1,4 @@
 .devdel-webhooks.json*
+.env
+.env.*
+!.env.example

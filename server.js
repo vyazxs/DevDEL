@@ -48,14 +48,13 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const WEBHOOK_STORE = process.env.WEBHOOK_STORE_PATH || path.join(__dirname, ".devdel-webhooks.json");
 const sessions = new Map();
 const oauthStates = new Map();
-const MAX_STORED_WEBHOOKS = 5;
 const BROADCAST_COOLDOWN_MS = 60_000;
 let lastBroadcastAt = 0;
 
 function loadWebhooks() {
   try {
     const saved = JSON.parse(fs.readFileSync(WEBHOOK_STORE, "utf8"));
-    if (!Array.isArray(saved) || saved.length > MAX_STORED_WEBHOOKS ||
+    if (!Array.isArray(saved) ||
       saved.some((entry) => !entry || typeof entry.id !== "string" ||
         typeof entry.name !== "string" || typeof entry.url !== "string" ||
         !/^https:\/\/discord\.com\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(entry.url))) {
@@ -176,6 +175,11 @@ function safeWebhookUrl(value) {
   }
 }
 
+function normalizeWebhookUrl(value) {
+  const url = new URL(value);
+  return `${url.origin}${url.pathname.replace(/\/$/, "")}`;
+}
+
 function cleanText(value, maxLength) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
@@ -205,7 +209,7 @@ async function handleSend(req, res, session) {
   const embedTextLength = author.length + title.length + description.length + footer.length;
 
   if (!configured.length) {
-    sendJson(res, 400, { error: "Enable at least one webhook in Setup before sending." });
+    sendJson(res, 400, { error: "Connect at least one webhook in Setup before sending." });
     return;
   }
   if (source && !title) {
@@ -244,21 +248,28 @@ async function handleSend(req, res, session) {
     payload.embeds = [embed];
   }
 
-  const results = await Promise.all(configured.map(async (webhook) => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10_000);
-    try {
-      const response = await fetch(webhook.url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
-      return { id: webhook.id, name: webhook.name, ok: response.ok };
-    } catch {
-      return { id: webhook.id, name: webhook.name, ok: false };
-    } finally {
-      clearTimeout(timeout);
+  const results = new Array(configured.length);
+  let nextWebhook = 0;
+  const workerCount = Math.min(10, configured.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (nextWebhook < configured.length) {
+      const index = nextWebhook++;
+      const webhook = configured[index];
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10_000);
+      try {
+        const response = await fetch(webhook.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+        results[index] = { id: webhook.id, name: webhook.name, ok: response.ok };
+      } catch {
+        results[index] = { id: webhook.id, name: webhook.name, ok: false };
+      } finally {
+        clearTimeout(timeout);
+      }
     }
   }));
   sendJson(res, 200, { results, user: session.user.username });
@@ -292,17 +303,21 @@ async function handleApi(req, res, url) {
 
   if (url.pathname === "/api/webhooks" && req.method === "POST") {
     const data = await requestBody(req);
-    const webhookUrl = cleanText(data.url, 2048);
-    if (!safeWebhookUrl(webhookUrl)) {
+    const submittedUrl = cleanText(data.url, 2048);
+    if (!safeWebhookUrl(submittedUrl)) {
       sendJson(res, 400, { error: "Enter a valid Discord webhook URL (https://discord.com/api/webhooks/…)."});
       return;
     }
-    if (webhooks.size > 0) {
-      sendJson(res, 409, { error: "A webhook is already enabled. Disable it before connecting another." });
+    const webhookUrl = normalizeWebhookUrl(submittedUrl);
+    if (Array.from(webhooks.values()).some((webhook) => normalizeWebhookUrl(webhook.url) === webhookUrl)) {
+      sendJson(res, 409, { error: "This webhook is already connected." });
       return;
     }
     const id = crypto.randomUUID();
-    webhooks.set(id, { id, name: "Discord webhook", url: webhookUrl });
+    const connectedNames = new Set(Array.from(webhooks.values(), (webhook) => webhook.name));
+    let number = webhooks.size + 1;
+    while (connectedNames.has(`Discord webhook ${number}`)) number += 1;
+    webhooks.set(id, { id, name: `Discord webhook ${number}`, url: webhookUrl });
     try {
       persistWebhooks();
     } catch (error) {

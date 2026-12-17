@@ -41,17 +41,49 @@ function updateUser(user) {
 
 function renderWebhooks() {
   const enabled = state.webhooks.length > 0;
+  const list = document.querySelector("#webhook-list");
+  list.replaceChildren();
+  for (const webhook of state.webhooks) {
+    const row = document.createElement("div");
+    row.className = "webhook-connection-row";
+    const indicator = document.createElement("span");
+    indicator.className = "webhook-connection-indicator";
+    indicator.textContent = "✓";
+    const name = document.createElement("strong");
+    name.textContent = webhook.name;
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "webhook-remove-button";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", `Remove ${webhook.name}`);
+    removeButton.addEventListener("click", async () => {
+      if (!confirm(`Remove ${webhook.name} from global broadcasts?`)) return;
+      removeButton.disabled = true;
+      try {
+        const data = await api(`/api/webhooks/${encodeURIComponent(webhook.id)}`, { method: "DELETE" });
+        state.webhooks = data.webhooks;
+        renderWebhooks();
+        showToast("Webhook removed from global broadcasts.");
+      } catch (error) {
+        showToast(error.message, "error");
+      } finally {
+        removeButton.disabled = false;
+      }
+    });
+    row.append(indicator, name, removeButton);
+    list.append(row);
+  }
   document.querySelector("#webhook-state").classList.toggle("enabled", enabled);
   document.querySelector("#webhook-state-icon").textContent = enabled ? "✓" : "○";
-  document.querySelector("#webhook-state-title").textContent = enabled ? "Webhook delivery is enabled" : "Webhook delivery is disabled";
+  document.querySelector("#webhook-state-title").textContent = enabled ? "Global delivery is enabled" : "Webhook delivery is disabled";
   document.querySelector("#webhook-state-copy").textContent = enabled
-    ? "The owner can send Studio announcements to this connected webhook."
+    ? `Studio sends each confirmed announcement to all ${state.webhooks.length} connected webhook${state.webhooks.length === 1 ? "" : "s"}.`
     : "Press Enable and paste the Discord webhook URL you want to connect.";
   document.querySelector("#connection-count").textContent = enabled
-    ? `${state.webhooks.length} ENABLED`
+    ? `${state.webhooks.length.toLocaleString()} CONNECTED`
     : "DISABLED";
   document.querySelector("#studio-connected-count").textContent = state.webhooks.length;
-  document.querySelector("#enable-button").classList.toggle("hidden", enabled);
+  document.querySelector("#enable-button").textContent = enabled ? "＋ Add another webhook" : "＋ Enable";
   document.querySelector("#disable-button").classList.toggle("hidden", !enabled);
   document.querySelector("#disable-button").textContent = state.webhooks.length > 1 ? "Disable all" : "Disable";
   document.querySelector("#overview-webhook-status").textContent = enabled ? "Connected" : "Needs setup";
@@ -234,7 +266,7 @@ document.querySelector("#webhook-form").addEventListener("submit", async (event)
     state.webhooks = data.webhooks;
     renderWebhooks();
     closeModal();
-    showToast("Webhook enabled and ready.");
+    showToast("Webhook added to global broadcasts.");
   } catch (error) {
     document.querySelector("#webhook-error").textContent = error.message;
   } finally {
@@ -349,9 +381,7 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
     return;
   }
   const count = state.webhooks.length;
-  const message = count === 1
-    ? `Send this embed to ${state.webhooks[0].name}?`
-    : `Send this embed to all ${count} connected webhooks?`;
+  const message = `Send this embed to all ${count.toLocaleString()} connected webhook${count === 1 ? "" : "s"}?`;
   if (!confirm(message)) return;
   const button = document.querySelector("#send-button");
   button.disabled = true;
@@ -393,7 +423,7 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
     showToast(error.message, "error");
   } finally {
     button.disabled = false;
-    button.innerHTML = "<span>↗</span> Publish to connected channels";
+    button.innerHTML = "<span>↗</span> Send to all connected webhooks";
   }
 });
 

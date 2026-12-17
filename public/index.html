@@ -110,7 +110,7 @@
             </div>
             <div class="studio-hero-bottom"><span class="studio-live"><i></i><b id="studio-connected-count">0</b> webhook connections ready</span><a class="invite-button" href="https://discord.gg/SwTvN2xxJp" target="_blank" rel="noopener noreferrer">Join the Discord <span>↗</span></a></div>
           </article>
-          <div class="studio-guidance"><span>✦</span><p>Connect a webhook from the announcement channel in <button type="button" data-go="setup">Setup</button>. Your message is sent to every connected webhook after you confirm.</p></div>
+          <div class="studio-guidance"><span>✦</span><p>Connect your destinations in <button type="button" data-go="setup">Setup</button>. One confirmation sends this announcement to every connected webhook.</p></div>
           <div class="studio-workspace">
             <article class="panel composer-panel studio-composer">
               <div class="panel-heading"><div class="panel-icon purple">✧</div><div><h2>Compose your announcement</h2><p>Every detail updates in the preview as you create.</p></div><button id="clear-draft" class="clear-draft" type="button">Clear draft</button></div>
@@ -131,7 +131,7 @@
                 <input id="embed-footer" name="footer" maxlength="2048" placeholder="A little sign-off">
                 <div class="composer-bottom">
                   <label class="color-picker-label" for="embed-color">ACCENT <input id="embed-color" name="color" type="color" value="#ffffff"></label>
-                  <button id="send-button" type="submit" class="primary-button"><span>↗</span> Publish to connected channels</button>
+                  <button id="send-button" type="submit" class="primary-button"><span>↗</span> Send to all connected webhooks</button>
                 </div>
                 <p id="send-status" class="send-status" role="status"></p>
               </form>
@@ -157,11 +157,12 @@
           <div class="setup-grid setup-connections-grid">
             <article class="panel connection-panel">
               <div class="panel-heading"><div class="panel-icon purple">⌁</div><div><h2>Connections</h2><p>Manage where your announcements go.</p></div><span id="connection-count" class="count-pill">0 ACTIVE</span></div>
-              <div id="webhook-state" class="webhook-state inactive"><span id="webhook-state-icon">○</span><div><strong id="webhook-state-title">Webhook is disabled</strong><small id="webhook-state-copy">Enable a webhook to let the owner send Studio announcements here.</small></div></div>
+              <div id="webhook-state" class="webhook-state inactive"><span id="webhook-state-icon">○</span><div><strong id="webhook-state-title">Webhook delivery is disabled</strong><small id="webhook-state-copy">Connect destinations to include them in global Studio broadcasts.</small></div></div>
+              <div id="webhook-list" class="webhook-list" aria-label="Connected webhook destinations" aria-live="polite"></div>
               <button id="enable-button" class="primary-button full-button"><span>＋</span> Enable</button>
-              <button id="disable-button" class="danger-button full-button hidden">Disable</button>
+              <button id="disable-button" class="danger-button full-button hidden">Disable all</button>
               <p class="panel-footnote"><span>◇</span> Webhook URLs stay server-side and are never sent to your browser.</p>
-                <div class="setup-steps"><div><span>01</span><p>Create a webhook in the Discord channel you want to connect.</p></div><div><span>02</span><p>Press Enable and paste its URL into the secure prompt.</p></div><div><span>03</span><p>Disable the connection any time to stop future delivery.</p></div></div>
+                <div class="setup-steps"><div><span>01</span><p>Create a webhook in each Discord channel you want to connect.</p></div><div><span>02</span><p>Add each URL here; Studio can broadcast to all connected destinations.</p></div><div><span>03</span><p>Remove individual destinations or disable all future delivery.</p></div></div>
             </article>
           </div>
           <div class="footer-note"><span>✦</span> Connections are stored securely on your server. <span>— DevDEL</span></div>
@@ -183,7 +184,7 @@
           <div class="info-hero panel"><div class="info-logo"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt="DevDEL"></div><div><span class="eyebrow">THE DEVDEL ROBLOX NEWS BOT</span><h2>Good news travels<br><span>better together.</span></h2><p>DevDEL helps its owner curate Roblox stories, turn them into clear Discord announcements, and deliver them to the configured community channel. The owner reviews every post before it goes out.</p></div><div class="info-decoration">D</div></div>
           <div class="info-cards">
             <article class="panel info-card"><div class="panel-icon purple">◈</div><span class="eyebrow">01 / SOURCES</span><h3>Start with the facts</h3><p>Use official Roblox sources and link back to the original story so your community can explore further.</p></article>
-            <article class="panel info-card"><div class="panel-icon blue">⌁</div><span class="eyebrow">02 / SETUP</span><h3>Connected, on your terms</h3><p>Enable one Discord webhook to receive Studio announcements, or disable it whenever you want to stop delivery.</p></article>
+            <article class="panel info-card"><div class="panel-icon blue">⌁</div><span class="eyebrow">02 / SETUP</span><h3>Connected, on your terms</h3><p>Connect as many Discord webhooks as you need, remove destinations individually, or disable every connection at once.</p></article>
             <article class="panel info-card"><div class="panel-icon green">✧</div><span class="eyebrow">03 / STUDIO</span><h3>Every detail, considered</h3><p>Build a message and rich embed with a source link, author, title, description, image, footer, and accent color. Preview it live before publishing.</p></article>
             <article class="panel info-card"><div class="panel-icon orange">◇</div><span class="eyebrow">04 / OWNER ACCESS</span><h3>Private by design</h3><p>Discord sign-in is restricted to the configured owner ID. Webhook URLs stay server-side and are never sent to your browser.</p></article>
           </div>
@@ -196,13 +197,13 @@
       <form id="webhook-form" class="modal-card">
         <button id="close-modal" class="modal-close" type="button" aria-label="Close">×</button>
         <div class="modal-symbol">⌁</div>
-        <span class="eyebrow">CONNECT A DISCORD CHANNEL</span>
-        <h2 id="modal-title">Let’s get connected</h2>
-        <p>Add a webhook from your Discord channel’s integrations. It will only be used when you choose to send an embed.</p>
+        <span class="eyebrow">ADD A GLOBAL DESTINATION</span>
+        <h2 id="modal-title">Connect a webhook</h2>
+        <p>Add a webhook from a Discord channel’s integrations. The owner can then include it in confirmed global Studio broadcasts.</p>
         <label for="webhook-url">DISCORD WEBHOOK URL</label>
         <input id="webhook-url" name="url" type="url" required placeholder="https://discord.com/api/webhooks/…">
         <p id="webhook-error" class="form-error" role="alert"></p>
-        <button id="save-webhook" class="primary-button full-button" type="submit">Enable webhook <span>→</span></button>
+        <button id="save-webhook" class="primary-button full-button" type="submit">Add webhook <span>→</span></button>
         <small class="modal-security">◇ Your webhook URL is kept private on this server.</small>
       </form>
     </div>

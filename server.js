@@ -48,14 +48,14 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const WEBHOOK_STORE = process.env.WEBHOOK_STORE_PATH || path.join(__dirname, ".devdel-webhooks.json");
 const sessions = new Map();
 const oauthStates = new Map();
-const MAX_WEBHOOKS = 5;
+const MAX_STORED_WEBHOOKS = 5;
 const BROADCAST_COOLDOWN_MS = 60_000;
 let lastBroadcastAt = 0;
 
 function loadWebhooks() {
   try {
     const saved = JSON.parse(fs.readFileSync(WEBHOOK_STORE, "utf8"));
-    if (!Array.isArray(saved) || saved.length > MAX_WEBHOOKS ||
+    if (!Array.isArray(saved) || saved.length > MAX_STORED_WEBHOOKS ||
       saved.some((entry) => !entry || typeof entry.id !== "string" ||
         typeof entry.name !== "string" || typeof entry.url !== "string" ||
         !/^https:\/\/discord\.com\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(entry.url))) {
@@ -153,6 +153,10 @@ function sessionApi(req, res) {
     sendJson(res, 401, { error: "Please log in with Discord first." });
     return null;
   }
+  if (session.user.id !== OWNER_ID) {
+    sendJson(res, 403, { error: "Only the configured dashboard owner can use this panel." });
+    return null;
+  }
   const csrf = req.headers["x-csrf-token"];
   if (req.method !== "GET" && csrf !== session.csrfToken) {
     sendJson(res, 403, { error: "Your session expired. Refresh and try again." });
@@ -195,7 +199,7 @@ async function handleSend(req, res, session) {
   const image = cleanText(data.image, 2048);
   const footer = cleanText(data.footer, 2048);
   const colorInput = cleanText(data.color, 7);
-  const color = /^#[\da-fA-F]{6}$/.test(colorInput) ? Number.parseInt(colorInput.slice(1), 16) : 0x5865f2;
+  const color = /^#[\da-fA-F]{6}$/.test(colorInput) ? Number.parseInt(colorInput.slice(1), 16) : 0xffffff;
   const configured = Array.from(webhooks.values());
   const embedTextLength = author.length + title.length + description.length + footer.length;
 
@@ -267,20 +271,32 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  if (url.pathname === "/api/webhooks" && req.method === "DELETE") {
+    const previous = new Map(webhooks);
+    webhooks.clear();
+    try {
+      persistWebhooks();
+    } catch (error) {
+      for (const [id, webhook] of previous) webhooks.set(id, webhook);
+      throw error;
+    }
+    sendJson(res, 200, { webhooks: [] });
+    return;
+  }
+
   if (url.pathname === "/api/webhooks" && req.method === "POST") {
     const data = await requestBody(req);
-    const name = cleanText(data.name, 50) || "My webhook";
     const webhookUrl = cleanText(data.url, 2048);
     if (!safeWebhookUrl(webhookUrl)) {
       sendJson(res, 400, { error: "Enter a valid Discord webhook URL (https://discord.com/api/webhooks/…)."});
       return;
     }
-    if (webhooks.size >= MAX_WEBHOOKS) {
-      sendJson(res, 400, { error: `You can configure up to ${MAX_WEBHOOKS} webhooks.` });
+    if (webhooks.size > 0) {
+      sendJson(res, 409, { error: "A webhook is already enabled. Disable it before connecting another." });
       return;
     }
     const id = crypto.randomUUID();
-    webhooks.set(id, { id, name, url: webhookUrl });
+    webhooks.set(id, { id, name: "Discord webhook", url: webhookUrl });
     try {
       persistWebhooks();
     } catch (error) {

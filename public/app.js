@@ -39,36 +39,20 @@ function updateUser(user) {
 }
 
 function renderWebhooks() {
-  const list = document.querySelector("#webhook-list");
-  list.replaceChildren();
-  for (const webhook of state.webhooks) {
-    const item = document.createElement("div");
-    item.className = "webhook-row";
-    const icon = document.createElement("span");
-    icon.className = "webhook-icon";
-    icon.textContent = "#";
-    const copy = document.createElement("span");
-    copy.className = "webhook-copy";
-    const name = document.createElement("strong");
-    name.textContent = webhook.name;
-    const status = document.createElement("small");
-    status.innerHTML = '<i></i> Ready to receive embeds';
-    copy.append(name, status);
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "remove-webhook";
-    remove.textContent = "×";
-    remove.title = `Remove ${webhook.name}`;
-    remove.addEventListener("click", () => removeWebhook(webhook));
-    item.append(icon, copy, remove);
-    list.append(item);
-  }
-  document.querySelector("#empty-webhooks").classList.toggle("hidden", state.webhooks.length > 0);
-  document.querySelector("#webhook-list").classList.toggle("hidden", state.webhooks.length === 0);
-  document.querySelector("#connection-count").textContent = `${state.webhooks.length} ACTIVE`;
+  const enabled = state.webhooks.length > 0;
+  document.querySelector("#webhook-state").classList.toggle("enabled", enabled);
+  document.querySelector("#webhook-state-icon").textContent = enabled ? "✓" : "○";
+  document.querySelector("#webhook-state-title").textContent = enabled ? "Webhook delivery is enabled" : "Webhook delivery is disabled";
+  document.querySelector("#webhook-state-copy").textContent = enabled
+    ? "The owner can send Studio announcements to this connected webhook."
+    : "Press Enable and paste the Discord webhook URL you want to connect.";
+  document.querySelector("#connection-count").textContent = enabled
+    ? `${state.webhooks.length} ENABLED`
+    : "DISABLED";
   document.querySelector("#studio-connected-count").textContent = state.webhooks.length;
-  document.querySelector("#enable-button").classList.toggle("hidden", state.webhooks.length >= 5);
-  document.querySelector("#disable-button").classList.toggle("hidden", state.webhooks.length === 0);
+  document.querySelector("#enable-button").classList.toggle("hidden", enabled);
+  document.querySelector("#disable-button").classList.toggle("hidden", !enabled);
+  document.querySelector("#disable-button").textContent = state.webhooks.length > 1 ? "Disable all" : "Disable";
 }
 
 async function refreshSession() {
@@ -99,25 +83,13 @@ function switchTab(name) {
 
 function openModal() {
   document.querySelector("#webhook-modal").classList.remove("hidden");
-  document.querySelector("#webhook-name").focus();
+  document.querySelector("#webhook-url").focus();
 }
 
 function closeModal() {
   document.querySelector("#webhook-modal").classList.add("hidden");
   document.querySelector("#webhook-error").textContent = "";
   document.querySelector("#webhook-form").reset();
-}
-
-async function removeWebhook(webhook) {
-  if (!confirm(`Remove “${webhook.name}” from this dashboard?`)) return;
-  try {
-    const data = await api(`/api/webhooks/${encodeURIComponent(webhook.id)}`, { method: "DELETE" });
-    state.webhooks = data.webhooks;
-    renderWebhooks();
-    showToast("Webhook removed.");
-  } catch (error) {
-    showToast(error.message, "error");
-  }
 }
 
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => switchTab(item.dataset.tab)));
@@ -154,7 +126,7 @@ document.querySelector("#webhook-form").addEventListener("submit", async (event)
   try {
     const data = await api("/api/webhooks", {
       method: "POST",
-      body: JSON.stringify({ name: form.get("name"), url: form.get("url") }),
+        body: JSON.stringify({ url: form.get("url") }),
     });
     state.webhooks = data.webhooks;
     renderWebhooks();
@@ -168,14 +140,15 @@ document.querySelector("#webhook-form").addEventListener("submit", async (event)
 });
 
 document.querySelector("#disable-button").addEventListener("click", async () => {
-  if (!confirm("Disable all webhooks? This removes every saved connection from the dashboard.")) return;
+  const prompt = state.webhooks.length > 1
+    ? `Disable all ${state.webhooks.length} saved webhooks? The owner will no longer be able to send Studio embeds to them.`
+    : "Disable webhook delivery? The owner will no longer be able to send Studio embeds to this webhook.";
+  if (!confirm(prompt)) return;
   try {
-    for (const webhook of [...state.webhooks]) {
-      await api(`/api/webhooks/${encodeURIComponent(webhook.id)}`, { method: "DELETE" });
-    }
-    state.webhooks = [];
+    const data = await api("/api/webhooks", { method: "DELETE" });
+    state.webhooks = data.webhooks;
     renderWebhooks();
-    showToast("All webhooks disabled.");
+    showToast("Webhook delivery disabled.");
   } catch (error) {
     showToast(error.message, "error");
   }
@@ -199,7 +172,10 @@ function updatePreview() {
   document.querySelector("#preview-title").textContent = title || "Your embed title";
   document.querySelector("#preview-description").textContent = description || previewDefaults.description;
   document.querySelector("#preview-footer").textContent = footer || previewDefaults.footer;
-  document.querySelector("#preview-embed").style.borderLeftColor = document.querySelector("#embed-color").value;
+  const color = document.querySelector("#embed-color").value;
+  document.querySelector("#preview-embed").style.borderLeftColor = color;
+  document.querySelector("#preview-title").style.color = color;
+  document.querySelector("#preview-embed-author").style.color = color;
   document.querySelector("#description-count").textContent = `${descriptionInput.value.length} / 4096`;
   document.querySelector("#author-count").textContent = `${document.querySelector("#embed-author").value.length} / 256`;
 }

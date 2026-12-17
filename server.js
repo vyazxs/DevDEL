@@ -188,19 +188,27 @@ function validImageUrl(value) {
 
 async function handleSend(req, res, session) {
   const data = await requestBody(req);
+  const content = cleanText(data.content, 2000);
+  const author = cleanText(data.author, 256);
   const title = cleanText(data.title, 256);
   const description = cleanText(data.description, 4096);
   const image = cleanText(data.image, 2048);
+  const footer = cleanText(data.footer, 2048);
   const colorInput = cleanText(data.color, 7);
   const color = /^#[\da-fA-F]{6}$/.test(colorInput) ? Number.parseInt(colorInput.slice(1), 16) : 0x5865f2;
   const configured = Array.from(webhooks.values());
+  const embedTextLength = author.length + title.length + description.length + footer.length;
 
   if (!configured.length) {
     sendJson(res, 400, { error: "Enable at least one webhook in Setup before sending." });
     return;
   }
-  if (!title && !description && !image) {
-    sendJson(res, 400, { error: "Add a title, description, or image to your embed." });
+  if (!content && !author && !title && !description && !image && !footer) {
+    sendJson(res, 400, { error: "Add a message or at least one embed detail before sending." });
+    return;
+  }
+  if (embedTextLength > 6000) {
+    sendJson(res, 400, { error: "The combined embed text must be 6,000 characters or fewer." });
     return;
   }
   if (!validImageUrl(image)) {
@@ -214,10 +222,17 @@ async function handleSend(req, res, session) {
   }
 
   lastBroadcastAt = Date.now();
-  const embed = { color, timestamp: new Date().toISOString() };
-  if (title) embed.title = title;
-  if (description) embed.description = description;
-  if (image) embed.image = { url: image };
+  const payload = { allowed_mentions: { parse: [] } };
+  if (content) payload.content = content;
+  if (author || title || description || image || footer) {
+    const embed = { color, timestamp: new Date().toISOString() };
+    if (author) embed.author = { name: author };
+    if (title) embed.title = title;
+    if (description) embed.description = description;
+    if (image) embed.image = { url: image };
+    if (footer) embed.footer = { text: footer };
+    payload.embeds = [embed];
+  }
 
   const results = await Promise.all(configured.map(async (webhook) => {
     const controller = new AbortController();
@@ -226,7 +241,7 @@ async function handleSend(req, res, session) {
       const response = await fetch(webhook.url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
+        body: JSON.stringify(payload),
         signal: controller.signal,
       });
       return { id: webhook.id, name: webhook.name, ok: response.ok };

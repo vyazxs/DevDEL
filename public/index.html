@@ -42,6 +42,7 @@
         <div class="workspace-label">WORKSPACE</div>
         <nav class="side-nav" aria-label="Main navigation">
           <button class="nav-item active" data-tab="news"><span class="nav-icon">◈</span> News <span class="nav-indicator"></span></button>
+          <button class="nav-item" data-tab="studio"><span class="nav-icon">✧</span> Studio <span class="nav-indicator"></span></button>
           <button class="nav-item" data-tab="setup"><span class="nav-icon">⌘</span> Setup <span class="nav-indicator"></span></button>
           <button class="nav-item" data-tab="info"><span class="nav-icon">ⓘ</span> Info <span class="nav-indicator"></span></button>
         </nav>
@@ -73,42 +74,74 @@
           <div class="footer-note"><span>✦</span> Good things are worth sharing. <span>— DevDEL</span></div>
         </section>
 
-        <section id="tab-setup" class="tab-panel hidden">
-          <div class="page-heading"><div><div class="eyebrow">MAKE YOUR ANNOUNCEMENTS COUNT</div><h1>Webhook setup</h1><p>Connect a Discord channel, then craft and send a polished embed.</p></div><div class="heading-sparkle">⌘</div></div>
-          <div class="setup-grid">
-            <article class="panel connection-panel">
-              <div class="panel-heading"><div class="panel-icon purple">⌁</div><div><h2>Connections</h2><p>Manage where your announcements go.</p></div><span id="connection-count" class="count-pill">0 ACTIVE</span></div>
-              <div id="webhook-list" class="webhook-list"></div>
-              <div id="empty-webhooks" class="webhook-empty"><span>⌁</span><strong>No webhooks connected</strong><small>Connect a Discord channel to get started.</small></div>
-              <button id="enable-button" class="primary-button full-button"><span>＋</span> Enable a webhook</button>
-              <button id="disable-button" class="danger-button full-button hidden">Disable all webhooks</button>
-              <p class="panel-footnote"><span>◇</span> Webhook URLs are stored in memory only and never sent to your browser.</p>
-            </article>
-            <article class="panel composer-panel">
-              <div class="panel-heading"><div class="panel-icon blue">✧</div><div><h2>Embed composer</h2><p>Preview your message before it reaches your server.</p></div></div>
+        <section id="tab-studio" class="tab-panel hidden">
+          <div class="page-heading studio-page-heading"><div><div class="eyebrow">DEVDEL BROADCAST STUDIO</div><h1>Make it a moment.</h1><p>Shape the message. See it live. Share it with your community.</p></div><div class="heading-sparkle studio-sparkle">✧</div></div>
+          <article class="studio-hero">
+            <div class="studio-light studio-light-one"></div><div class="studio-light studio-light-two"></div>
+            <div class="studio-server-lockup">
+              <span class="studio-server-icon"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt="DevDEL server"></span>
+              <div><span class="studio-kicker"><i></i> YOUR CREATIVE WORKSPACE</span><h2>DevDEL <span>Studio</span></h2><p>One place to create for the community you care about.</p></div>
+            </div>
+            <div class="studio-destination-grid">
+              <div class="studio-destination"><span class="destination-icon">◉</span><div><small>DISCORD SERVER</small><strong>DevDEL Discord</strong><code>1582665874022727733</code></div><button class="copy-id" type="button" data-copy-value="1582665874022727733" aria-label="Copy server ID">⧉</button></div>
+              <div class="studio-destination"><span class="destination-icon channel">#</span><div><small>STUDIO CHANNEL</small><strong>Announcement destination</strong><code>1442710673871208448</code></div><button class="copy-id" type="button" data-copy-value="1442710673871208448" aria-label="Copy channel ID">⧉</button></div>
+            </div>
+            <div class="studio-hero-bottom"><span class="studio-live"><i></i><b id="studio-connected-count">0</b> webhook connections ready</span><a class="invite-button" href="https://discord.gg/SwTvN2xxJp" target="_blank" rel="noopener noreferrer">Join the Discord <span>↗</span></a></div>
+          </article>
+          <div class="studio-guidance"><span>✦</span><p>Connect a webhook from the announcement channel in <button type="button" data-go="setup">Setup</button>. Your message is sent to every connected webhook after you confirm.</p></div>
+          <div class="studio-workspace">
+            <article class="panel composer-panel studio-composer">
+              <div class="panel-heading"><div class="panel-icon purple">✧</div><div><h2>Compose your announcement</h2><p>Every detail updates in the preview as you create.</p></div><button id="clear-draft" class="clear-draft" type="button">Clear draft</button></div>
               <form id="embed-form">
+                <label for="embed-content">MESSAGE ABOVE EMBED <span class="optional">OPTIONAL</span></label>
+                <input id="embed-content" name="content" maxlength="2000" placeholder="A short message to introduce your announcement">
+                <div class="field-label-row"><label for="embed-author">EMBED AUTHOR <span class="optional">OPTIONAL</span></label><span id="author-count" class="character-count">0 / 256</span></div>
+                <input id="embed-author" name="author" maxlength="256" placeholder="DevDEL Community">
                 <label for="embed-title">TITLE <span class="optional">OPTIONAL</span></label>
                 <input id="embed-title" name="title" maxlength="256" placeholder="A headline worth opening">
                 <div class="field-label-row"><label for="embed-description">DESCRIPTION <span class="optional">OPTIONAL</span></label><span id="description-count" class="character-count">0 / 4096</span></div>
                 <textarea id="embed-description" name="description" maxlength="4096" rows="5" placeholder="Add the details your community needs..."></textarea>
                 <label for="embed-image">IMAGE URL <span class="optional">OPTIONAL</span></label>
                 <input id="embed-image" name="image" type="url" placeholder="https://example.com/image.png">
+                <label for="embed-footer">FOOTER <span class="optional">OPTIONAL</span></label>
+                <input id="embed-footer" name="footer" maxlength="2048" placeholder="A little sign-off">
                 <div class="composer-bottom">
                   <label class="color-picker-label" for="embed-color">ACCENT <input id="embed-color" name="color" type="color" value="#7868ff"></label>
-                  <button id="send-button" type="submit" class="primary-button"><span>↗</span> Send to every webhook</button>
+                  <button id="send-button" type="submit" class="primary-button"><span>↗</span> Publish to connected channels</button>
                 </div>
                 <p id="send-status" class="send-status" role="status"></p>
               </form>
             </article>
+            <article class="panel preview-panel studio-preview">
+              <div class="preview-heading"><div><span class="eyebrow">LIVE PREVIEW</span><h2>Your words, in Discord</h2></div><span class="discord-preview-label"><i></i> LIVE</span></div>
+              <div class="discord-message">
+                <div class="preview-avatar">D</div>
+                <div class="preview-message-content">
+                  <div class="preview-author"><strong>DevDEL</strong><span>APP</span><time>just now</time></div>
+                  <p id="preview-message" class="preview-message">Your message will appear here.</p>
+                  <div id="preview-embed" class="discord-embed"><div class="embed-copy"><span id="preview-embed-author" class="embed-author hidden"></span><strong id="preview-title">Your embed title</strong><p id="preview-description">Your message will look like this. Add a description to share more with your community.</p><div id="preview-footer" class="embed-footer">DEVDEL · TODAY AT 12:00 PM</div></div><img id="preview-image" class="preview-image hidden" alt="Embed preview image"></div>
+                </div>
+              </div>
+              <div class="preview-caption"><span class="preview-pulse"></span> PREVIEW UPDATES AS YOU TYPE</div>
+            </article>
           </div>
-          <article class="panel preview-panel">
-            <div class="preview-heading"><div><span class="eyebrow">LIVE PREVIEW</span><h2>Your embed, in Discord</h2></div><span class="discord-preview-label"><i></i> EMBED PREVIEW</span></div>
-            <div class="discord-message">
-              <div class="preview-avatar">D</div>
-              <div class="preview-message-content"><div class="preview-author"><strong>DevDEL</strong><span>APP</span><time>Today at 12:00 PM</time></div><p class="preview-message">An update for your community.</p><div id="preview-embed" class="discord-embed"><div class="embed-copy"><strong id="preview-title">Your embed title</strong><p id="preview-description">Your message will look like this. Add a description to share more with your community.</p><div class="embed-footer">DEVDEL · TODAY AT 12:00 PM</div></div><img id="preview-image" class="preview-image hidden" alt="Embed preview image"></div></div>
-            </div>
-          </article>
-          <div class="footer-note"><span>✦</span> Take a moment to review your preview before sending. <span>— DevDEL</span></div>
+          <div class="footer-note"><span>✦</span> Made with intention. Shared with your community. <span>— DevDEL</span></div>
+        </section>
+
+        <section id="tab-setup" class="tab-panel hidden">
+          <div class="page-heading"><div><div class="eyebrow">CONNECT YOUR DESTINATIONS</div><h1>Webhook setup</h1><p>Manage the Discord channels that receive your Studio announcements.</p></div><div class="heading-sparkle">⌘</div></div>
+          <div class="setup-grid setup-connections-grid">
+            <article class="panel connection-panel">
+              <div class="panel-heading"><div class="panel-icon purple">⌁</div><div><h2>Connections</h2><p>Manage where your announcements go.</p></div><span id="connection-count" class="count-pill">0 ACTIVE</span></div>
+              <div id="webhook-list" class="webhook-list"></div>
+              <div id="empty-webhooks" class="webhook-empty"><span>⌁</span><strong>No webhooks connected</strong><small>Add one from your Discord channel integrations.</small></div>
+              <button id="enable-button" class="primary-button full-button"><span>＋</span> Enable a webhook</button>
+              <button id="disable-button" class="danger-button full-button hidden">Disable all webhooks</button>
+              <p class="panel-footnote"><span>◇</span> Webhook URLs stay server-side and are never sent to your browser.</p>
+            </article>
+            <aside class="panel setup-help-card"><span class="panel-icon blue">✧</span><span class="eyebrow">QUICK SETUP</span><h2>Connect your announcement channel</h2><ol><li>Open your Discord server's <strong>Channel Settings → Integrations</strong>.</li><li>Create a webhook for the channel you want to use.</li><li>Paste its URL here. The Studio can then publish your finished embed.</li></ol><a class="invite-button" href="https://discord.gg/SwTvN2xxJp" target="_blank" rel="noopener noreferrer">Open the DevDEL server <span>↗</span></a></aside>
+          </div>
+          <div class="footer-note"><span>✦</span> Connections are stored securely on your server. <span>— DevDEL</span></div>
         </section>
 
         <section id="tab-info" class="tab-panel hidden">
@@ -117,8 +150,8 @@
           <div class="info-cards">
             <article class="panel info-card"><div class="panel-icon purple">◈</div><span class="eyebrow">01 / NEWS</span><h3>A home for updates</h3><p>The News tab is a calm landing spot for DevDEL updates. It’s intentionally quiet until there’s something new to share.</p></article>
             <article class="panel info-card"><div class="panel-icon blue">⌁</div><span class="eyebrow">02 / SETUP</span><h3>Connected, on your terms</h3><p>Connect up to five Discord channel webhooks, give them friendly names, and disable all connections whenever you need to.</p></article>
-            <article class="panel info-card"><div class="panel-icon green">✧</div><span class="eyebrow">03 / EMBEDS</span><h3>Every detail, considered</h3><p>Compose a title, description, image, and accent color. Preview your message, then confirm before sending it to each connected channel.</p></article>
-            <article class="panel info-card"><div class="panel-icon orange">◇</div><span class="eyebrow">04 / PRIVACY</span><h3>Designed with care</h3><p>Only the configured owner can access the dashboard. Webhook URLs stay server-side in memory and are cleared when the server restarts.</p></article>
+            <article class="panel info-card"><div class="panel-icon green">✧</div><span class="eyebrow">03 / STUDIO</span><h3>Every detail, considered</h3><p>Build a message and rich embed with author, title, description, image, footer, and accent color. Preview it live before publishing.</p></article>
+            <article class="panel info-card"><div class="panel-icon orange">◇</div><span class="eyebrow">04 / PRIVACY</span><h3>Designed with care</h3><p>Only the configured owner can access the dashboard. Webhook URLs stay server-side in protected storage and are never sent to your browser.</p></article>
           </div>
           <div class="info-bottom"><div><span class="status-dot"></span> DevDEL dashboard <span class="version-label">VERSION 1.0</span></div><span>Built for communities, by vyazxs.</span></div>
         </section>

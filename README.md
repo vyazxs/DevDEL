@@ -30,7 +30,7 @@ The server reads `.env` automatically; environment variables already set by your
 npm start
 ```
 
-Open `http://localhost:3000`. Sign in with the configured owner account, open **Setup**, and add a Discord webhook URL copied from the target channel's integrations. Up to five webhooks can be configured. Sending requires a deliberate confirmation, and broadcasts are limited to one every 60 seconds.
+Open `http://localhost:3000`. Sign in with the configured owner account, open **Setup**, and add a Discord webhook URL copied from the target channel's integrations. The Studio shows the DevDEL server and channel IDs as a reference; the connected webhook URLs determine the actual destinations. Up to five webhooks can be configured. Sending requires a deliberate confirmation, and broadcasts are limited to one every 60 seconds.
 
 Webhook URLs are stored in the local `.devdel-webhooks.json` file with owner-only file permissions, are never returned to the browser, and survive server restarts. Keep the server directory private and do not share or commit this file. Discord OAuth sessions are held in memory and expire when the server restarts. Configure the dashboard for a single trusted owner; this small server does not include a database or multi-user administration.
 

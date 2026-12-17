@@ -66,6 +66,7 @@ function renderWebhooks() {
   document.querySelector("#empty-webhooks").classList.toggle("hidden", state.webhooks.length > 0);
   document.querySelector("#webhook-list").classList.toggle("hidden", state.webhooks.length === 0);
   document.querySelector("#connection-count").textContent = `${state.webhooks.length} ACTIVE`;
+  document.querySelector("#studio-connected-count").textContent = state.webhooks.length;
   document.querySelector("#enable-button").classList.toggle("hidden", state.webhooks.length >= 5);
   document.querySelector("#disable-button").classList.toggle("hidden", state.webhooks.length === 0);
 }
@@ -121,6 +122,14 @@ async function removeWebhook(webhook) {
 
 document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => switchTab(item.dataset.tab)));
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.go)));
+document.querySelectorAll("[data-copy-value]").forEach((button) => button.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(button.dataset.copyValue);
+    showToast("ID copied to clipboard.");
+  } catch {
+    showToast("Could not access the clipboard. Copy the ID manually.", "error");
+  }
+}));
 document.querySelector(".discord-button").addEventListener("click", (event) => {
   event.preventDefault();
   loginScreen.classList.add("hidden");
@@ -173,18 +182,31 @@ document.querySelector("#disable-button").addEventListener("click", async () => 
 });
 
 const descriptionInput = document.querySelector("#embed-description");
-descriptionInput.addEventListener("input", () => {
+const previewDefaults = {
+  description: "Your message will look like this. Add a description to share more with your community.",
+  footer: "DEVDEL · TODAY AT 12:00 PM",
+};
+
+function updatePreview() {
+  const content = document.querySelector("#embed-content").value.trim();
+  const author = document.querySelector("#embed-author").value.trim();
+  const title = document.querySelector("#embed-title").value.trim();
+  const description = descriptionInput.value.trim();
+  const footer = document.querySelector("#embed-footer").value.trim();
+  document.querySelector("#preview-message").textContent = content || "Your message will appear here.";
+  document.querySelector("#preview-embed-author").textContent = author;
+  document.querySelector("#preview-embed-author").classList.toggle("hidden", !author);
+  document.querySelector("#preview-title").textContent = title || "Your embed title";
+  document.querySelector("#preview-description").textContent = description || previewDefaults.description;
+  document.querySelector("#preview-footer").textContent = footer || previewDefaults.footer;
+  document.querySelector("#preview-embed").style.borderLeftColor = document.querySelector("#embed-color").value;
   document.querySelector("#description-count").textContent = `${descriptionInput.value.length} / 4096`;
-});
-document.querySelector("#embed-title").addEventListener("input", (event) => {
-  document.querySelector("#preview-title").textContent = event.target.value.trim() || "Your embed title";
-});
-descriptionInput.addEventListener("input", () => {
-  document.querySelector("#preview-description").textContent = descriptionInput.value.trim() || "Your message will look like this. Add a description to share more with your community.";
-});
-document.querySelector("#embed-color").addEventListener("input", (event) => {
-  document.querySelector("#preview-embed").style.borderLeftColor = event.target.value;
-});
+  document.querySelector("#author-count").textContent = `${document.querySelector("#embed-author").value.length} / 256`;
+}
+
+for (const id of ["embed-content", "embed-author", "embed-title", "embed-description", "embed-footer", "embed-color"]) {
+  document.querySelector(`#${id}`).addEventListener("input", updatePreview);
+}
 document.querySelector("#embed-image").addEventListener("input", (event) => {
   const image = document.querySelector("#preview-image");
   const value = event.target.value.trim();
@@ -192,6 +214,14 @@ document.querySelector("#embed-image").addEventListener("input", (event) => {
   if (value) image.src = value;
 });
 document.querySelector("#preview-image").addEventListener("error", (event) => event.currentTarget.classList.add("hidden"));
+document.querySelector("#clear-draft").addEventListener("click", () => {
+  document.querySelector("#embed-form").reset();
+  document.querySelector("#preview-image").classList.add("hidden");
+  document.querySelector("#send-status").textContent = "";
+  updatePreview();
+  showToast("Studio draft cleared.");
+});
+updatePreview();
 
 document.querySelector("#embed-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -200,11 +230,14 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
     switchTab("setup");
     return;
   }
+  const content = document.querySelector("#embed-content").value.trim();
+  const author = document.querySelector("#embed-author").value.trim();
   const title = document.querySelector("#embed-title").value.trim();
   const description = descriptionInput.value.trim();
   const image = document.querySelector("#embed-image").value.trim();
-  if (!title && !description && !image) {
-    showToast("Add a title, description, or image first.", "error");
+  const footer = document.querySelector("#embed-footer").value.trim();
+  if (!content && !author && !title && !description && !image && !footer) {
+    showToast("Add a message or at least one embed detail first.", "error");
     return;
   }
   const count = state.webhooks.length;
@@ -219,7 +252,15 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
   try {
     const result = await api("/api/send", {
       method: "POST",
-      body: JSON.stringify({ title, description, image, color: document.querySelector("#embed-color").value }),
+      body: JSON.stringify({
+        content,
+        author,
+        title,
+        description,
+        image,
+        footer,
+        color: document.querySelector("#embed-color").value,
+      }),
     });
     const successCount = result.results.filter((item) => item.ok).length;
     const failed = result.results.filter((item) => !item.ok).map((item) => item.name);
@@ -231,7 +272,7 @@ document.querySelector("#embed-form").addEventListener("submit", async (event) =
     showToast(error.message, "error");
   } finally {
     button.disabled = false;
-    button.innerHTML = "<span>↗</span> Send to every webhook";
+    button.innerHTML = "<span>↗</span> Publish to connected channels";
   }
 });
 

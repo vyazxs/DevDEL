@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090b12">
+    <title>DevDEL — Discord dashboard</title>
+    <link rel="preconnect" href="https://files.catbox.moe">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main id="login-screen" class="login-screen">
+      <div class="login-glow"></div>
+      <section class="login-card">
+        <div class="brand-mark brand-mark-large"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt="DevDEL logo"></div>
+        <div class="eyebrow"><span class="status-dot"></span> YOUR SERVER, IN SYNC</div>
+        <h1>Welcome to <span>DevDEL</span></h1>
+        <p class="login-copy">A calmer, clearer way to manage your Discord announcements and webhook embeds.</p>
+        <a class="discord-button" href="/auth/login">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.2 18.2 0 0 0 15.2 4l-.6 1.2a16.7 16.7 0 0 0-5.2 0L8.8 4a18.2 18.2 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18.3 18.3 0 0 0 5.5 2.8l1.2-2a11.8 11.8 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.8 11.8 0 0 1-1.9.9l1.2 2a18.3 18.3 0 0 0 5.5-2.8c.5-4.8-.8-8.8-3.2-12.4ZM8.7 14.5c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/></svg>
+          <span>Log in with Discord</span>
+          <span class="button-arrow">↗</span>
+        </a>
+        <p class="secure-note"><span>◇</span> Owner-only access · your webhook URLs stay private</p>
+        <p id="login-message" class="login-message" role="status"></p>
+      </section>
+      <div class="login-footer"><span>DEVDEL</span><span>Made for thoughtful communities</span><span>v1.0</span></div>
+    </main>
+
+    <main id="loading-screen" class="loading-screen hidden" aria-live="polite">
+      <div class="loading-logo brand-mark brand-mark-large"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt=""></div>
+      <p>Loading your dashboard<span class="loading-dots"><i>.</i><i>.</i><i>.</i></span></p>
+    </main>
+
+    <main id="dashboard" class="dashboard hidden">
+      <aside class="sidebar">
+        <a class="sidebar-brand" href="#" aria-label="DevDEL home">
+          <span class="brand-mark"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt=""></span>
+          <span class="brand-name">Dev<span>DEL</span><small>CONTROL CENTER</small></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-tab="news"><span class="nav-icon">◈</span> News <span class="nav-indicator"></span></button>
+          <button class="nav-item" data-tab="setup"><span class="nav-icon">⌘</span> Setup <span class="nav-indicator"></span></button>
+          <button class="nav-item" data-tab="info"><span class="nav-icon">ⓘ</span> Info <span class="nav-indicator"></span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-status"><span class="status-dot"></span><span>Dashboard online</span></div>
+          <div class="profile-row">
+            <div id="user-avatar" class="avatar">D</div>
+            <div class="profile-copy"><strong id="user-name">DevDEL owner</strong><small>Workspace owner</small></div>
+            <form action="/auth/logout" method="post"><button class="logout-button" aria-label="Log out" title="Log out">↗</button></form>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main-content">
+        <header class="topbar">
+          <div><div class="breadcrumbs">DEVDEL <span>/</span> <strong id="crumb-tab">NEWS</strong></div><div class="topbar-title">Control center</div></div>
+          <div class="topbar-right"><span class="live-pill"><i></i> ALL SYSTEMS READY</span><span id="top-avatar" class="avatar small-avatar">D</span></div>
+        </header>
+
+        <section id="tab-news" class="tab-panel">
+          <div class="page-heading"><div><div class="eyebrow">YOUR COMMUNITY, AT A GLANCE</div><h1>News & updates</h1><p>A clear space for the latest from DevDEL.</p></div><div class="heading-sparkle">✳</div></div>
+          <div class="empty-card">
+            <div class="empty-art"><span class="empty-orbit orbit-one"></span><span class="empty-orbit orbit-two"></span><span class="empty-star">✦</span><span class="empty-tile">◈</span></div>
+            <span class="empty-tag">A LITTLE QUIET, FOR NOW</span>
+            <h2>Nothing new just yet</h2>
+            <p>When there’s news to share, this is where it will show up.<br>In the meantime, your workspace is ready to go.</p>
+            <button class="text-action" data-go="setup">Explore setup <span>→</span></button>
+          </div>
+          <div class="footer-note"><span>✦</span> Good things are worth sharing. <span>— DevDEL</span></div>
+        </section>
+
+        <section id="tab-setup" class="tab-panel hidden">
+          <div class="page-heading"><div><div class="eyebrow">MAKE YOUR ANNOUNCEMENTS COUNT</div><h1>Webhook setup</h1><p>Connect a Discord channel, then craft and send a polished embed.</p></div><div class="heading-sparkle">⌘</div></div>
+          <div class="setup-grid">
+            <article class="panel connection-panel">
+              <div class="panel-heading"><div class="panel-icon purple">⌁</div><div><h2>Connections</h2><p>Manage where your announcements go.</p></div><span id="connection-count" class="count-pill">0 ACTIVE</span></div>
+              <div id="webhook-list" class="webhook-list"></div>
+              <div id="empty-webhooks" class="webhook-empty"><span>⌁</span><strong>No webhooks connected</strong><small>Connect a Discord channel to get started.</small></div>
+              <button id="enable-button" class="primary-button full-button"><span>＋</span> Enable a webhook</button>
+              <button id="disable-button" class="danger-button full-button hidden">Disable all webhooks</button>
+              <p class="panel-footnote"><span>◇</span> Webhook URLs are stored in memory only and never sent to your browser.</p>
+            </article>
+            <article class="panel composer-panel">
+              <div class="panel-heading"><div class="panel-icon blue">✧</div><div><h2>Embed composer</h2><p>Preview your message before it reaches your server.</p></div></div>
+              <form id="embed-form">
+                <label for="embed-title">TITLE <span class="optional">OPTIONAL</span></label>
+                <input id="embed-title" name="title" maxlength="256" placeholder="A headline worth opening">
+                <div class="field-label-row"><label for="embed-description">DESCRIPTION <span class="optional">OPTIONAL</span></label><span id="description-count" class="character-count">0 / 4096</span></div>
+                <textarea id="embed-description" name="description" maxlength="4096" rows="5" placeholder="Add the details your community needs..."></textarea>
+                <label for="embed-image">IMAGE URL <span class="optional">OPTIONAL</span></label>
+                <input id="embed-image" name="image" type="url" placeholder="https://example.com/image.png">
+                <div class="composer-bottom">
+                  <label class="color-picker-label" for="embed-color">ACCENT <input id="embed-color" name="color" type="color" value="#7868ff"></label>
+                  <button id="send-button" type="submit" class="primary-button"><span>↗</span> Send to every webhook</button>
+                </div>
+                <p id="send-status" class="send-status" role="status"></p>
+              </form>
+            </article>
+          </div>
+          <article class="panel preview-panel">
+            <div class="preview-heading"><div><span class="eyebrow">LIVE PREVIEW</span><h2>Your embed, in Discord</h2></div><span class="discord-preview-label"><i></i> EMBED PREVIEW</span></div>
+            <div class="discord-message">
+              <div class="preview-avatar">D</div>
+              <div class="preview-message-content"><div class="preview-author"><strong>DevDEL</strong><span>APP</span><time>Today at 12:00 PM</time></div><p class="preview-message">An update for your community.</p><div id="preview-embed" class="discord-embed"><div class="embed-copy"><strong id="preview-title">Your embed title</strong><p id="preview-description">Your message will look like this. Add a description to share more with your community.</p><div class="embed-footer">DEVDEL · TODAY AT 12:00 PM</div></div><img id="preview-image" class="preview-image hidden" alt="Embed preview image"></div></div>
+            </div>
+          </article>
+          <div class="footer-note"><span>✦</span> Take a moment to review your preview before sending. <span>— DevDEL</span></div>
+        </section>
+
+        <section id="tab-info" class="tab-panel hidden">
+          <div class="page-heading"><div><div class="eyebrow">A LITTLE MORE ABOUT US</div><h1>About DevDEL</h1><p>Simple tools to help communities communicate with care.</p></div><div class="heading-sparkle">✦</div></div>
+          <div class="info-hero panel"><div class="info-logo"><img src="https://files.catbox.moe/o8gc8q.jpeg" alt="DevDEL"></div><div><span class="eyebrow">THE COMMUNITY CONTROL CENTER</span><h2>More clarity.<br><span>Less busywork.</span></h2><p>DevDEL gives its owner a focused place to prepare announcement embeds and deliver them to connected Discord channels. No clutter, just the essentials to help you keep your community in the loop.</p></div><div class="info-decoration">D</div></div>
+          <div class="info-cards">
+            <article class="panel info-card"><div class="panel-icon purple">◈</div><span class="eyebrow">01 / NEWS</span><h3>A home for updates</h3><p>The News tab is a calm landing spot for DevDEL updates. It’s intentionally quiet until there’s something new to share.</p></article>
+            <article class="panel info-card"><div class="panel-icon blue">⌁</div><span class="eyebrow">02 / SETUP</span><h3>Connected, on your terms</h3><p>Connect up to five Discord channel webhooks, give them friendly names, and disable all connections whenever you need to.</p></article>
+            <article class="panel info-card"><div class="panel-icon green">✧</div><span class="eyebrow">03 / EMBEDS</span><h3>Every detail, considered</h3><p>Compose a title, description, image, and accent color. Preview your message, then confirm before sending it to each connected channel.</p></article>
+            <article class="panel info-card"><div class="panel-icon orange">◇</div><span class="eyebrow">04 / PRIVACY</span><h3>Designed with care</h3><p>Only the configured owner can access the dashboard. Webhook URLs stay server-side in memory and are cleared when the server restarts.</p></article>
+          </div>
+          <div class="info-bottom"><div><span class="status-dot"></span> DevDEL dashboard <span class="version-label">VERSION 1.0</span></div><span>Built for communities, by vyazxs.</span></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="webhook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <form id="webhook-form" class="modal-card">
+        <button id="close-modal" class="modal-close" type="button" aria-label="Close">×</button>
+        <div class="modal-symbol">⌁</div>
+        <span class="eyebrow">CONNECT A DISCORD CHANNEL</span>
+        <h2 id="modal-title">Let’s get connected</h2>
+        <p>Add a webhook from your Discord channel’s integrations. It will only be used when you choose to send an embed.</p>
+        <label for="webhook-name">CONNECTION NAME</label>
+        <input id="webhook-name" name="name" maxlength="50" placeholder="e.g. Community announcements">
+        <label for="webhook-url">DISCORD WEBHOOK URL</label>
+        <input id="webhook-url" name="url" type="url" required placeholder="https://discord.com/api/webhooks/…">
+        <p id="webhook-error" class="form-error" role="alert"></p>
+        <button id="save-webhook" class="primary-button full-button" type="submit">Enable webhook <span>→</span></button>
+        <small class="modal-security">◇ Your webhook URL is kept private on this server.</small>
+      </form>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+  </body>
+</html>
